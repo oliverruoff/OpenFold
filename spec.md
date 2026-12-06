@@ -60,6 +60,8 @@ Eigene Fehlerzustände für ungültige Adresse, fehlende oder falsche Zugangsdat
 
 ## Technische Umsetzung
 
+- Das Android-Projekt liegt vollständig in `apk/`, einschließlich Gradle-Wrapper, App-Quellcode, Ressourcen und Tests. Installierbare Builds werden in `apk/dist/` abgelegt. Die Serveranleitung steht in der [README](README.md).
+
 - Kotlin, Jetpack Compose, Material 3 Adaptive und Jetpack WindowManager. Eine native Activity mit gemeinsamem UI-Zustand für alle Fensterlayouts.
 - Typisierter V2-Client für HTTP-Aufrufe und den dokumentierten Event-Stream. Kontext aus aktivem Profil, Projekt und Session explizit an Datenzugriffe binden. OpenCode bleibt die Quelle für Sessiondaten und Agentenstatus.
 - ViewModels und ein vom Layout entkoppelter Stream-Lebenszyklus halten laufende Sessions bei Konfigurationswechseln stabil. Wiederherstellbaren UI-Zustand separat vom Serverzustand speichern.
