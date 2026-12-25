@@ -12,6 +12,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OpenCodeTest {
+    @Test fun draggingReservesChatAndLeavesOppositePaneAlone() {
+        val initial = PaneShares(.25f, .125f)
+        assertEquals(PaneShares(.875f, .125f), initial.move(true, 2f))
+        assertEquals(PaneShares(.25f, .75f), initial.move(false, -2f))
+        assertEquals(PaneShares(0f, 0f), initial.move(true, -1f).move(false, 1f))
+    }
+
     @Test fun redeemLinkOnceWithoutExistingCredentials() = withServer { server, api ->
         val link = address(server.url("/code/team/auth/connect/sample_code-123").toString())
         assertEquals(server.url("/code/team/"), pairingBase(link))

@@ -135,4 +135,7 @@
     <string name="provider_done">Done</string>
     <string name="session_search">Folder or session</string>
     <string name="archived_session">Archived</string>
+    <string name="resize_sessions">Resize sessions pane</string>
+    <string name="resize_changes">Resize changes pane</string>
+    <string name="reset_panes">Reset pane widths</string>
 </resources>

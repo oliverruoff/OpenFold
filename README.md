@@ -2,7 +2,7 @@
 
 OpenFold ist ein Android-Client für OpenCode 2. OpenCode läuft auf deinem Rechner. Auf dem Handy kannst du dieselben Sessions live mitlesen und weiterführen, auch unterwegs über dein privates Tailnet.
 
-**[OpenFold 0.2.0 für Android herunterladen (Debug-APK)](https://github.com/oliverruoff/OpenFold/raw/refs/heads/main/apk/dist/OpenFold-0.2.0-debug.apk)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
+**[OpenFold 0.2.1 für Android herunterladen (Debug-APK)](apk/dist/OpenFold-0.2.1-debug.apk?raw=true)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
 
 ## 1. OpenCode lokal starten
 
@@ -84,6 +84,8 @@ opencode pair --url http://127.0.0.1:49374
 Füge den Einmallink wie oben in OpenFold ein. Bei abweichendem Dienstport ändere den zweiten Port von `adb reverse`. Nach dem Abziehen des Kabels musst du die Weiterleitung beim nächsten Anschließen erneut einrichten. Zum Entfernen: `adb reverse --remove tcp:49374`.
 
 ## 3. Zwischen Shell und Handy wechseln
+
+**Aufteilung anpassen:** Ziehe im aufgeklappten Modus die Griffe zwischen Sessions, Chat und Diffs nach links oder rechts. OpenFold merkt sich die Aufteilung je Ansicht. Nach einer Änderung erscheint unter dem ersten Griff ein kleiner Kreispfeil. Ein Tipp setzt alle Breiten der aktuellen Ansicht zurück. Eine durch ein Scharnier vorgegebene Trennung bleibt fest.
 
 OpenFold lädt alle Seiten der Sessionliste und gruppiert sie nach dem vollständigen Arbeitsordner. Die Suche findet Ordner und Titel. `●` markiert laufende Sessions, `↳` eine Untersession. Archivierte Sessions sind beschriftet.
 

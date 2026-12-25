@@ -135,4 +135,7 @@
     <string name="provider_done">Fertig</string>
     <string name="session_search">Ordner oder Session</string>
     <string name="archived_session">Archiviert</string>
+    <string name="resize_sessions">Breite der Sessionliste ändern</string>
+    <string name="resize_changes">Breite der Diffs ändern</string>
+    <string name="reset_panes">Spaltenbreiten zurücksetzen</string>
 </resources>

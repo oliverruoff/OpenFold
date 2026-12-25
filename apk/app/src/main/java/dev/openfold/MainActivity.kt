@@ -213,17 +213,13 @@ private fun OpenFold(vm: Workspace, state: WorkspaceState, features: List<Displa
                 } else if (verticalFold != null) {
                     Row(Modifier.fillMaxSize()) {
                         when {
-                            foldStart >= leftMinimum && foldEnd >= chatMinimum + diffMinimum -> {
+                            foldStart >= leftMinimum && foldEnd >= chatMinimum + diffMinimum + 1.dp -> {
                                 Box(Modifier.width(foldStart)) { showSessions() }
                                 Spacer(Modifier.width(foldWidth))
-                                Box(Modifier.weight(1f)) { showChat(false) }
-                                PaneDivider()
-                                Box(Modifier.width(diffMinimum)) { showDiffs() }
+                                ResizablePanes(Modifier.weight(1f), null, showDiffs) { showChat(false) }
                             }
-                            foldStart >= leftMinimum + chatMinimum && foldEnd >= diffMinimum -> {
-                                Box(Modifier.width(leftMinimum)) { showSessions() }
-                                PaneDivider()
-                                Box(Modifier.width(foldStart - leftMinimum - 1.dp)) { showChat(false) }
+                            foldStart >= leftMinimum + chatMinimum + 1.dp && foldEnd >= diffMinimum -> {
+                                ResizablePanes(Modifier.width(foldStart), showSessions, null) { showChat(false) }
                                 Spacer(Modifier.width(foldWidth))
                                 Box(Modifier.weight(1f)) { showDiffs() }
                             }
@@ -241,25 +237,11 @@ private fun OpenFold(vm: Workspace, state: WorkspaceState, features: List<Displa
                         }
                     }
                 } else if (maxWidth >= leftMinimum + chatMinimum + diffMinimum + 2.dp) {
-                    Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.width(leftMinimum)) { showSessions() }
-                        PaneDivider()
-                        Box(Modifier.weight(1f)) { showChat(false) }
-                        PaneDivider()
-                        Box(Modifier.width(diffMinimum)) { showDiffs() }
-                    }
+                    ResizablePanes(Modifier.fillMaxWidth(), showSessions, showDiffs) { showChat(false) }
                 } else if (!compactWindow && maxWidth >= chatMinimum + diffMinimum + 1.dp) {
-                    Row(Modifier.fillMaxSize()) {
-                        if (middlePanel == "sessions") {
-                            Box(Modifier.width(leftMinimum)) { showSessions() }
-                            PaneDivider()
-                        }
-                        Box(Modifier.weight(1f)) { showChat(true) }
-                        if (middlePanel == "changes") {
-                            PaneDivider()
-                            Box(Modifier.width(diffMinimum)) { showDiffs() }
-                        }
-                    }
+                    ResizablePanes(Modifier.fillMaxWidth(),
+                        showSessions.takeIf { middlePanel == "sessions" },
+                        showDiffs.takeIf { middlePanel == "changes" }) { showChat(true) }
                 } else showChat(true)
             }
         }
@@ -311,9 +293,6 @@ private fun OpenFold(vm: Workspace, state: WorkspaceState, features: List<Displa
         }
     }
 }
-
-@Composable
-private fun PaneDivider() = VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.60f))
 
 @Composable
 internal fun IconAction(icon: ImageVector, label: Int, enabled: Boolean = true, onClick: () -> Unit) {
