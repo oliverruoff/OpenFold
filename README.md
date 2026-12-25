@@ -1,69 +1,98 @@
 # OpenFold
 
-OpenFold ist ein geplanter nativer Android-Client für selbst gehostetes OpenCode 2, mit Chat auf dem Außendisplay und Sessions, Chat sowie Diffs auf dem aufgeklappten Galaxy Z Fold8.
+OpenFold ist ein Android-Client für OpenCode 2. OpenCode läuft auf deinem Rechner. Auf dem Handy kannst du dieselben Sessions live mitlesen und weiterführen, auch unterwegs über dein privates Tailnet.
 
-- [Produkt-Spec](spec.md)
-- [Foldable-Mockup](docs/mockups/openfold-foldable.png)
-- [Android-Projekt und APK-Ausgabe](apk/README.md)
+**[OpenFold 0.2.0 für Android herunterladen (Debug-APK)](https://github.com/oliverruoff/OpenFold/raw/refs/heads/main/apk/dist/OpenFold-0.2.0-debug.apk)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
 
-Aktuell sind Spec und Design vorhanden. Das folgende Server-Setup lässt sich unabhängig von der Android-App einrichten und testen.
+## 1. OpenCode lokal starten
 
-## OpenCode 2 mit Docker betreiben
-
-Verwende das offizielle Image `ghcr.io/anomalyco/opencode` mit einem festen V2-Tag. Das Beispiel nutzt den von OpenCode dokumentierten Tag `2.0.0`. Die Verzeichnisse für Konfiguration und Sessions bleiben bei einem Container-Update erhalten. [OpenCode-Docker-Dokumentation](https://opencode.ai/docs/cli/web/#docker)
-
-Lege in einem eigenen Verzeichnis auf dem Server eine `compose.yaml` an. Das Unterverzeichnis `workspace/` enthält die Projekte, an denen OpenCode arbeiten soll. Der Container kann diese Dateien ändern.
-
-```yaml
-services:
-  opencode:
-    image: ghcr.io/anomalyco/opencode:2.0.0
-    command: ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
-    restart: unless-stopped
-    working_dir: /workspace
-    ports:
-      - "127.0.0.1:4096:4096"
-    env_file: ./.env
-    volumes:
-      - opencode-data:/root/.local/share/opencode
-      - opencode-config:/root/.config/opencode
-      - ./workspace:/workspace
-
-volumes:
-  opencode-data:
-  opencode-config:
-```
-
-Lege daneben die Datei `.env` mit einem eigenen starken Passwort an und halte sie außerhalb der Versionskontrolle. Ergänze bei Bedarf den API-Schlüssel deines Modellanbieters, etwa `ANTHROPIC_API_KEY`. Die Zugangsdaten für den Modellanbieter verbleiben auf dem Server. [OpenCode-Provider](https://opencode.ai/docs/providers/)
-
-```dotenv
-OPENCODE_PASSWORD=hier-ein-eigenes-langes-passwort-eintragen
-```
-
-Starte den Container im selben Verzeichnis und prüfe den V2-Endpunkt. `curl` fragt das Passwort interaktiv ab. Eine erfolgreiche Antwort enthält OpenCode-Informationen als JSON.
+Die folgenden Befehle gelten für macOS und Linux mit OpenCode 2.6.7. Falls OpenCode fehlt, installiere es über die [offizielle Anleitung](https://opencode.ai/docs/) oder mit npm:
 
 ```sh
-mkdir -p workspace
-chmod 600 .env
-docker compose up -d
-docker compose logs --tail=50 opencode
-curl --fail-with-body --user opencode http://127.0.0.1:4096/api/info
+npm install -g @opencode/cli
+opencode --version
 ```
 
-OpenCode lauscht im Container auf allen Interfaces. Docker veröffentlicht den Port auf dem Host nur auf Loopback. So kann der Tailscale-Proxy auf demselben Server den Container erreichen.
+Öffne dein Projekt im Terminal und starte die TUI:
 
-## Vom Handy über Tailscale zugreifen
+```sh
+cd ~/Documents/develop/OpenFold  # durch deinen Projektordner ersetzen
+opencode
+```
 
-1. Installiere Tailscale auf dem Docker-Host und auf Android und melde beide Geräte im selben Tailnet an. Falls Tailscale beim Einrichten von Serve nach HTTPS fragt, aktiviere es über den ausgegebenen Link. Die Tailnet-Regeln müssen dem Handy Zugriff auf den Server per HTTPS erlauben. [Tailscale installieren](https://tailscale.com/download)
-2. Führe auf dem Docker-Host aus:
+`opencode` startet den gemeinsamen Hintergrunddienst automatisch. Du kannst die TUI schließen und später vom Handy aus weiterarbeiten. Der Rechner muss dabei wach und erreichbar bleiben. Für andere Projekte öffnest du `opencode` im jeweiligen Ordner unter demselben Benutzerkonto.
+
+### Dienst und Sessions verwalten
+
+```sh
+opencode service start     # nur den Dienst starten, ohne TUI
+opencode service status    # lokale Adresse und Port anzeigen
+opencode api get /api/info # Verbindung zum Dienst prüfen
+opencode session list      # Hauptsessions des aktuellen Projekts
+opencode --continue        # letzte Session fortsetzen
+opencode --session ses_…   # durch eine ID aus der Liste ersetzen
+```
+
+Bei Bedarf kannst du den Dienst neu starten oder beenden. Das unterbricht verbundene Clients:
+
+```sh
+opencode service restart
+opencode service stop
+```
+
+**Wann brauche ich `opencode serve`?** Für den normalen Betrieb reicht der Hintergrunddienst. Für einen separaten Vordergrundserver kannst du `opencode serve --hostname 127.0.0.1 --port 4096` ausführen und mit `Ctrl+C` beenden. `opencode pair` koppelt den Hintergrunddienst. Verwende für die folgenden Schritte daher die Adresse aus `opencode service status`.
+
+## 2. Handy verbinden
+
+OpenFold 0.2.0 unterstützt die offizielle [OpenCode-Kopplung](https://opencode.ai/docs/cli/web/). Du musst kein eigenes Passwort festlegen oder eintippen. OpenCode prüft den Einmallink und OpenFold speichert den erhaltenen Sitzungsschlüssel verschlüsselt auf dem Gerät. Die Kopplung gilt pro Gerät und Server.
+
+### Über das private Tailnet (WLAN oder unterwegs)
+
+1. [Tailscale installieren](https://tailscale.com/download) und Rechner und Handy im selben Tailnet anmelden. Beschränke den Zugriff in den Tailnet-Regeln auf deine Geräte. OpenCode kann Dateien ändern und Shell-Befehle ausführen.
+2. Auf dem Rechner die lokale Adresse prüfen und über [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) freigeben. Falls der Dienst einen anderen Port meldet, ersetze `49374` entsprechend. Bei der ersten Einrichtung ggf. HTTPS über den angezeigten Link aktivieren.
 
    ```sh
-   sudo tailscale serve --bg http://127.0.0.1:4096
+   opencode service status
+   tailscale serve --bg http://127.0.0.1:49374
    tailscale serve status
    ```
 
-   Serve veröffentlicht den Dienst per HTTPS für berechtigte Geräte im Tailnet und bleibt im Hintergrund aktiv. Du brauchst dafür keine öffentliche Portweiterleitung. [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
-3. Verbinde das Handy mit Tailscale. Öffne zum Test die ausgegebene HTTPS-Adresse mit angehängtem `/api/info` im Browser und melde dich mit Benutzer `opencode` und dem Passwort aus `.env` an.
-4. Trage in OpenFold die **Basisadresse** aus der Serve-Ausgabe ein, zum Beispiel `https://coding-server.mein-tailnet.ts.net`, und nutze das OpenCode-Passwort. Das Profil enthält die Basisadresse ohne `/api/info`.
+3. Ersetze die Beispieladresse durch die ausgegebene HTTPS-Adresse und erzeuge einen Einmallink:
 
-Eine bereits erreichbare OpenCode-V2-URL funktioniert nach demselben Prinzip. Tailscale ist eine mögliche Art, sie bereitzustellen.
+   ```sh
+   opencode pair --url https://mac.example.ts.net
+   ```
+
+4. Öffne in OpenFold **Server hinzufügen**. Kopiere den vollständigen Link inklusive `/auth/connect/…` in **Serveradresse oder Einmallink** und tippe auf **Speichern**. Der Link gilt fünf Minuten und nur einmal. Öffne ihn vorher nicht im Browser. Bei Ablauf den Befehl wiederholen.
+
+Für spätere Verbindungen reicht das gespeicherte Profil. Serve läuft im Hintergrund. Der Dienst bleibt an Loopback gebunden. Du brauchst weder eine Router-Freigabe noch Tailscale Funnel. Um die Freigabe auf dem Standard-HTTPS-Port wieder zu entfernen:
+
+```sh
+tailscale serve --https=443 off
+```
+
+### Lokal über USB ohne Tailnet
+
+Mit [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) und aktiviertem USB-Debugging kannst du den Dienst zum Testen direkt ans Handy weiterleiten. Bestätige die Debugging-Anfrage auf dem Gerät.
+
+```sh
+adb devices
+adb reverse tcp:49374 tcp:49374
+opencode pair --url http://127.0.0.1:49374
+```
+
+Füge den Einmallink wie oben in OpenFold ein. Bei abweichendem Dienstport ändere den zweiten Port von `adb reverse`. Nach dem Abziehen des Kabels musst du die Weiterleitung beim nächsten Anschließen erneut einrichten. Zum Entfernen: `adb reverse --remove tcp:49374`.
+
+## 3. Zwischen Shell und Handy wechseln
+
+OpenFold lädt alle Seiten der Sessionliste und gruppiert sie nach dem vollständigen Arbeitsordner. Die Suche findet Ordner und Titel. `●` markiert laufende Sessions, `↳` eine Untersession. Archivierte Sessions sind beschriftet.
+
+- **Chat** zeigt den nativen Verlauf mit Live-Updates und speichert Entwürfe pro Session. Für Slash-Vorschläge funktionieren auch Pfeiltasten und Tab. Enter sendet, Umschalt+Enter fügt einen Zeilenumbruch ein.
+- **TUI** startet die originale OpenCode-CLI auf dem Server mit der gewählten Session. Hier stehen die dort installierten Befehle, `@`-Vervollständigung und Tastenkürzel zur Verfügung. Die Tastenleiste lässt sich seitlich scrollen. Beim Verlassen schließt OpenFold diesen TUI-Prozess. Sende Entwürfe vorher ab. Wechsle Sessions über die OpenFold-Liste, damit auch Chat und Diff der Auswahl folgen.
+- **Terminal** öffnet eine separate Shell im Arbeitsordner.
+
+## Fehlersuche
+
+- **Keine Verbindung:** `opencode service status`, `opencode api get /api/info`, `tailscale status` und `tailscale serve status` prüfen. Im Tailnet muss die HTTPS-Adresse auf den aktuellen lokalen Dienstport zeigen.
+- **Session fehlt:** Prüfe Benutzerkonto, Server und Ordnerfilter. Eine andere Maschine oder ein eigener Container kann einen separaten Datenbestand haben.
+- **TUI oder Live-Chat hängt:** Der Host benötigt `opencode` im `PATH` und PTY-Unterstützung. Ein eigener Reverse Proxy muss `/api/event` ohne Pufferung weiterleiten und WebSocket-Upgrades für `/api/pty/…/connect` erlauben.

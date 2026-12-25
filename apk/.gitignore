@@ -2,9 +2,10 @@
 .idea/
 .kotlin/
 build/
-dist/
+dist/*
 local.properties
 *.apk
+!dist/OpenFold-0.2.0-debug.apk
 *.aab
 *.jks
 *.keystore
