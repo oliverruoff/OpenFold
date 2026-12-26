@@ -452,7 +452,8 @@ internal class OpenCode(private val base: HttpUrl, password: String) {
             }
             override fun onClosed(eventSource: EventSource) { close(IOException()) }
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                close(response?.let { HttpFailure(it.code) } ?: t ?: IOException())
+                // A stream can break after the initial HTTP 200 handshake.
+                close(response?.takeUnless { it.isSuccessful }?.let { HttpFailure(it.code) } ?: t ?: IOException())
             }
         })
         awaitClose { source.cancel() }

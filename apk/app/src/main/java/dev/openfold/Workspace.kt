@@ -228,6 +228,19 @@ internal class Workspace(app: Application, private val saved: SavedStateHandle) 
                 }
             }
         }
+        connect(api, catalog, epoch)
+    }
+
+    fun resumeConnection() {
+        val api = client ?: return
+        val catalog = catalogRequests ?: return
+        if (mutable.value.connection == Connection.Offline) return
+        // Android may leave a stale socket looking online after sleep.
+        connectionJob?.cancel()
+        connect(api, catalog, profileEpoch)
+    }
+
+    private fun connect(api: OpenCode, catalog: Channel<Unit>, epoch: Long) {
         connectionJob = viewModelScope.launch {
             var backoff = 1_000L
             var verified = false
@@ -257,7 +270,11 @@ internal class Workspace(app: Application, private val saved: SavedStateHandle) 
                     val terminal = failure in setOf(Failure.Address, Failure.Auth, Failure.Tls, Failure.Version, Failure.Response)
                     mutable.update {
                         it.copy(connection = if (terminal) Connection.Offline else Connection.Reconnecting,
-                            loading = false, error = if (terminal) failure else it.error ?: failure)
+                            loading = false, error = when {
+                                terminal -> failure
+                                backoff >= 4_000 -> it.error ?: Failure.Network
+                                else -> it.error
+                            })
                     }
                     if (terminal) break
                 }

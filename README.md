@@ -2,7 +2,7 @@
 
 OpenFold ist ein Android-Client für OpenCode 2. OpenCode läuft auf deinem Rechner. Auf dem Handy kannst du dieselben Sessions live mitlesen und weiterführen, auch unterwegs über dein privates Tailnet.
 
-**[OpenFold 0.2.1 für Android herunterladen (Debug-APK)](apk/dist/OpenFold-0.2.1-debug.apk?raw=true)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
+**[OpenFold 0.2.2 für Android herunterladen (Debug-APK)](apk/dist/OpenFold-0.2.2-debug.apk?raw=true)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
 
 ## 1. OpenCode lokal starten
 

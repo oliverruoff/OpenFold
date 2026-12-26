@@ -61,6 +61,21 @@ internal data class Tones(val added: Color, val removed: Color, val dark: Boolea
 internal val LocalTones = staticCompositionLocalOf { Tones(Color(0xff326236), Color(0xff982f35), false) }
 
 class MainActivity : ComponentActivity() {
+    private var returning = false
+
+    override fun onStop() {
+        returning = true
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (returning) {
+            returning = false
+            androidx.lifecycle.ViewModelProvider(this)[Workspace::class.java].resumeConnection()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val transparent = android.graphics.Color.TRANSPARENT

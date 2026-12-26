@@ -1,6 +1,6 @@
 # OpenFold für Android
 
-[Android-APK herunterladen](dist/OpenFold-0.2.1-debug.apk)
+[Android-APK herunterladen](dist/OpenFold-0.2.2-debug.apk)
 
 Öffne `apk/` als Projekt in Android Studio oder baue es mit **JDK 17** und dem **Android SDK 35**. Der Gradle-Wrapper verwendet Gradle 8.11.1. Die App unterstützt Android 8.0 (API 26) und neuer.
 
@@ -8,7 +8,7 @@
 cd apk
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 mkdir -p dist
-cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.1-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.2-debug.apk
 ```
 
 Die APK ist ein mit dem Android-Debugschlüssel signierter Build. Die aktuelle APK liegt unter `dist/`.
