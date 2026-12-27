@@ -413,7 +413,13 @@ internal class OpenCode(private val base: HttpUrl, password: String) {
         val payload = buildJsonObject {
             put("cwd", directory)
             put("title", title)
-            if (tui) {
+            if (tui && (directory.matches(Regex("""[A-Za-z]:[\\/].*""")) || directory.startsWith("\\\\"))) {
+                // npm installs a .cmd shim. Let the CLI discover the authenticated local service.
+                if (!session.id.matches(Regex("ses[A-Za-z0-9_-]+"))) throw ApiFailure(Failure.Response)
+                put("command", "cmd.exe")
+                put("args", json.encodeToJsonElement(listOf("/d", "/c", "opencode", "--session", session.id)))
+                put("env", body("TERM" to JsonPrimitive("xterm-256color"), "NoDefaultCurrentDirectoryInExePath" to JsonPrimitive("1")))
+            } else if (tui) {
                 // The CLI runs on the host. Never forward the Android profile password or proxy URL.
                 val urls = info().urls.mapNotNull { it.toHttpUrlOrNull() }
                 val url = urls.firstOrNull { it.host in setOf("127.0.0.1", "localhost", "::1") }

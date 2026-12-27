@@ -1,6 +1,8 @@
 # OpenFold für Android
 
-[Android-APK herunterladen](dist/OpenFold-0.2.5-debug.apk)
+[Android-APK herunterladen](dist/OpenFold-0.2.6-debug.apk)
+
+0.2.6 startet die TUI auf Windows über `cmd.exe` und nutzt den gemeinsamen OpenCode-Hintergrunddienst des Benutzerkontos. So funktioniert auch die npm-Installation mit `opencode.cmd`.
 
 0.2.5 erkennt die JSON-QR-Codes von `opencode pair` und aktualisiert 0.2.0–0.2.2 sowie 0.2.4 direkt. Die reguläre 0.2.3 hat eine abweichende Signatur. OpenFold QR ist eine separate App.
 
@@ -12,7 +14,7 @@ Für kompatible Debug-Updates `openfold.debugKeystore` in `apk/local.properties`
 cd apk
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 mkdir -p dist
-cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.5-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.6-debug.apk
 ```
 
 Die APK ist ein mit dem Android-Debugschlüssel signierter Build. Die aktuelle APK liegt unter `dist/`.
@@ -23,7 +25,7 @@ Die [Abdeckungsmatrix](../docs/api-coverage.md) basiert auf dem OpenAPI-Dokument
 
 ## Verifikation
 
-- 21 JVM-Tests bestanden. Im Android-35-Emulator wurden beide Griffe, Zurücksetzen, Neustart und der Wechsel zwischen zwei und drei Spalten geprüft.
+- 22 JVM-Tests bestanden. Im Android-35-Emulator wurden beide Griffe, Zurücksetzen, Neustart und der Wechsel zwischen zwei und drei Spalten geprüft.
 - Mit einem passwortgeschützten OpenCode 2.6.7 wurden die Ordnergruppen, der Wechsel zwischen Sessions, die Wiederherstellung der Auswahl, eine extern angelegte Session, eine live empfangene Shell-Ausgabe und `/mod` mit Tab im nativen Chat geprüft. Im TUI-Tab wurden Sessiontitel und originale Slash-Vorschläge bei geöffneter Bildschirmtastatur geprüft. Der Test lief direkt gegen den Server, ohne Reverse Proxy. Ein laufender Modellstream beim Einstieg wurde mit simulierten Events im JVM-Test geprüft.
 - Mit einem echten OpenCode-2.4.5-Server wurden im Emulator zwei Serverprofile, bestehende und neue Sessions, Modell- und Agentenwahl, Live-Chat, Abbruch, Berechtigungsantwort, das Beantworten und Verwerfen von Rückfragen sowie die Diff-Leseansicht geprüft.
 - Bei einer unterbrochenen Verbindung während der Generierung erschien die Wiederverbindungsanzeige. Der Verlauf wurde nach Wiederverbindung synchronisiert. Die Serverhistorie enthielt den gesendeten Prompt einmal.

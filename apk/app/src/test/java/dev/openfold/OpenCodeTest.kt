@@ -78,6 +78,21 @@ class OpenCodeTest {
         assertTrue(state.copy(messages = listOf(message.copy(time = MessageTime(9.0)))).withStreamPart(event).live.isEmpty())
     }
 
+    @Test fun windowsTuiUsesLocalServiceAndOnlySafeSessionIds() = withServer { server, api ->
+        val session = Session("ses_demo", location = Location("C:\\Work Space"))
+        server.enqueue(response("""{"data":{"id":"pty_1","cwd":"C:\\Work Space","title":"TUI","status":"running"}}"""))
+        api.openTerminal(session, tui = true)
+        val request = server.takeRequest()
+        assertTrue(request.path!!.startsWith("/code/team/api/pty?"))
+        val payload = request.body.readUtf8()
+        assertTrue(payload.contains(""""command":"cmd.exe""""))
+        assertTrue(payload.contains(""""args":["/d","/c","opencode","--session","ses_demo"]"""))
+        assertFalse(payload.contains("secret"))
+        val failure = runCatching { api.openTerminal(session.copy(id = "ses_bad&echo"), true) }.exceptionOrNull()
+        assertTrue(failure is ApiFailure)
+        assertEquals(1, server.requestCount)
+    }
+
     @Test fun tuiUsesServerLocalAddressAndSeparateArguments() = withServer { server, api ->
         server.enqueue(response("""{"version":"2.6.7","pid":1,"urls":["http://0.0.0.0:4096"],"paths":{"tmp":"/tmp"}}"""))
         server.enqueue(response("""{"data":{"id":"pty_1","cwd":"/my work","title":"TUI","status":"running"}}"""))
