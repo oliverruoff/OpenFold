@@ -2,6 +2,10 @@
 
 package dev.openfold
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+
 import android.os.Bundle
 import android.text.format.Formatter
 import androidx.activity.ComponentActivity
@@ -487,15 +491,17 @@ private fun ProfileDialog(vm: Workspace, profile: Profile?, close: () -> Unit) {
     val parsed = remember(raw) { runCatching { address(raw).also { pairingBase(it) } }.getOrNull() }
     val pairing = parsed?.let(::pairingBase)
     val change = { tested = null; failure = null }
-    fun connect(save: Boolean) {
-        val endpoint = parsed ?: return
+    fun connect(save: Boolean, endpoint: okhttp3.HttpUrl? = parsed) {
+        endpoint ?: return
+        val base = pairingBase(endpoint)
         testing = true
         change()
         scope.launch {
             try {
-                if (pairing != null) {
-                    password = OpenCode(pairing, "").pair(endpoint)
-                    raw = pairing.toString()
+                if (base != null) {
+                    password = OpenCode(base, "").pair(endpoint)
+                    raw = base.toString()
+                    if (save) vm.test(raw, password)
                 }
                 if (save) {
                     failure = vm.saveProfile(profile, name, raw, password)
@@ -506,12 +512,32 @@ private fun ProfileDialog(vm: Workspace, profile: Profile?, close: () -> Unit) {
             finally { testing = false }
         }
     }
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
+        if (result.originalIntent?.getBooleanExtra("MISSING_CAMERA_PERMISSION", false) == true) {
+            failure = Failure.Camera
+        } else result.contents?.let { text ->
+            val link = scannedPairing(text)
+            if (link == null) failure = Failure.Qr
+            else {
+                password = ""
+                raw = link.toString()
+                connect(true, link)
+            }
+        }
+    }
     AlertDialog(
         onDismissRequest = close,
         title = { Text(stringResource(if (profile == null) R.string.add_server else R.string.edit_server)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (profile == null) SetupHelp()
+                if (profile == null) {
+                    val prompt = stringResource(R.string.scan_prompt)
+                    GlassButton(emphasized = true, enabled = !testing, onClick = {
+                        scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                            .setOrientationLocked(false).setBeepEnabled(false).setPrompt(prompt))
+                    }) { Text(stringResource(R.string.scan_qr)) }
+                    SetupHelp()
+                }
                 OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_name)) }, singleLine = true)
                 OutlinedTextField(raw, { if (it != raw) password = ""; raw = it; change() }, Modifier.fillMaxWidth(), enabled = !testing,
                     label = { Text(stringResource(R.string.server_address)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, isError = failure == Failure.Address)

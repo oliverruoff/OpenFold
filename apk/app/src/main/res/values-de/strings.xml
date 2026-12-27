@@ -1,4 +1,9 @@
 <resources>
+    <string name="scan_qr">QR-Code scannen und verbinden</string>
+    <string name="scan_prompt">Scanne den QR-Code aus deinem OpenCode-Terminal.</string>
+    <string name="error_qr">Kein HTTPS-Einmallink von OpenCode. Scanne den Code aus „opencode pair“.</string>
+    <string name="error_camera">Erlaube den Kamerazugriff oder füge den Einmallink ein.</string>
+    <string name="error_gateway">Der Proxy erreicht OpenCode nicht. Vergleiche die Ports von „tailscale serve status“ und „opencode service status“.</string>
     <string name="app_name">OpenFold</string>
     <string name="error_address">Gib eine gültige Serveradresse ein.</string>
     <string name="error_auth">Anmeldung fehlgeschlagen. Prüfe die Zugangsdaten oder erstelle einen neuen Einmallink.</string>
@@ -12,7 +17,7 @@
     <string name="onboarding">OpenFold verbindet sich mit OpenCode auf deinem Rechner oder Server. Starte dort OpenCode 2 und gib hier seine erreichbare Adresse ein.</string>
     <string name="help">Server einrichten</string>
     <string name="help_start">Führe diesen Befehl auf dem Rechner mit OpenCode 2 aus.</string>
-    <string name="help_detail">Ersetze die Beispieladresse durch deine Tailscale-Serve-URL. Füge den Einmallink innerhalb von fünf Minuten als Serveradresse ein und speichere ihn.</string>
+    <string name="help_detail">Nutze deine Tailscale-Serve-URL. Scanne innerhalb von fünf Minuten den QR-Code oder füge den Einmallink ein und speichere ihn.</string>
     <string name="help_command">opencode pair --url https://mac.example.ts.net</string>
     <string name="profiles">Server</string>
     <string name="add_server">Server hinzufügen</string>

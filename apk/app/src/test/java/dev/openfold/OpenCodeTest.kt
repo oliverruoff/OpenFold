@@ -12,6 +12,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OpenCodeTest {
+    @Test fun scanRequiresHttpsPairingLink() {
+        val host = "https://desktop.example.ts.net"
+        val path = "/auth/connect/sample_code-123"
+        assertEquals(address(host), scannedPairing(host + path)?.let(::pairingBase))
+        for (invalid in listOf(host, "http://localhost$path", "$host$path/extra", "$host$path?redirect=x", "hello")) {
+            assertNull(scannedPairing(invalid))
+        }
+        assertEquals(Failure.Gateway, OpenCode.failure(HttpFailure(502)))
+    }
+
     @Test fun draggingReservesChatAndLeavesOppositePaneAlone() {
         val initial = PaneShares(.25f, .125f)
         assertEquals(PaneShares(.875f, .125f), initial.move(true, 2f))

@@ -98,6 +98,7 @@ internal data class ServerFolder(val name: String, val path: String)
 @Serializable internal data class Envelope<T>(val data: T)
 
 internal enum class Failure(val label: Int) {
+    Qr(R.string.error_qr), Camera(R.string.error_camera), Gateway(R.string.error_gateway),
     Address(R.string.error_address), Auth(R.string.error_auth), Network(R.string.error_network),
     Tls(R.string.error_tls), Version(R.string.error_version), Response(R.string.error_response),
     Http(R.string.error_http), Storage(R.string.error_storage), Uncertain(R.string.error_uncertain)
@@ -115,6 +116,9 @@ internal fun address(raw: String): HttpUrl {
     } ?: throw ApiFailure(Failure.Address)
     return result.newBuilder().encodedPath(result.encodedPath.trimEnd('/') + "/").build()
 }
+
+internal fun scannedPairing(text: String): HttpUrl? =
+    runCatching { address(text).takeIf { it.isHttps && pairingBase(it) != null } }.getOrNull()
 
 internal fun pairingBase(link: HttpUrl): HttpUrl? {
     val parts = link.pathSegments.dropLastWhile(String::isEmpty)
@@ -464,6 +468,7 @@ internal class OpenCode(private val base: HttpUrl, password: String) {
             is ApiFailure -> e.kind
             is HttpFailure -> when (e.status) {
                 401, 403 -> Failure.Auth
+                502, 504 -> Failure.Gateway
                 else -> Failure.Http
             }
             is javax.net.ssl.SSLException -> Failure.Tls

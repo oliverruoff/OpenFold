@@ -2,7 +2,7 @@
 
 OpenFold ist ein Android-Client für OpenCode 2. OpenCode läuft auf deinem Rechner. Auf dem Handy kannst du dieselben Sessions live mitlesen und weiterführen, auch unterwegs über dein privates Tailnet.
 
-**[OpenFold 0.2.2 für Android herunterladen (Debug-APK)](apk/dist/OpenFold-0.2.2-debug.apk?raw=true)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
+**[OpenFold 0.2.3 für Android herunterladen (Debug-APK)](apk/dist/OpenFold-0.2.3-debug.apk?raw=true)** · [Build-Anleitung](apk/README.md) · [API-Abdeckung](docs/api-coverage.md) · [Produkt-Spec](spec.md) · [Foldable-Mockup](docs/mockups/openfold-foldable.png)
 
 ## 1. OpenCode lokal starten
 
@@ -63,7 +63,9 @@ OpenFold 0.2.0 unterstützt die offizielle [OpenCode-Kopplung](https://opencode.
    opencode pair --url https://mac.example.ts.net
    ```
 
-4. Öffne in OpenFold **Server hinzufügen**. Kopiere den vollständigen Link inklusive `/auth/connect/…` in **Serveradresse oder Einmallink** und tippe auf **Speichern**. Der Link gilt fünf Minuten und nur einmal. Öffne ihn vorher nicht im Browser. Bei Ablauf den Befehl wiederholen.
+4. Öffne **Server hinzufügen → QR-Code scannen und verbinden**, erlaube die Kamera und scanne den Code im Terminal. OpenFold prüft die HTTPS-Verbindung und speichert das Profil automatisch. Alternativ den vollständigen Link inklusive `/auth/connect/…` als Serveradresse einfügen und **Speichern** antippen. Der Link gilt fünf Minuten und nur einmal. Öffne ihn vorher nicht im Browser.
+
+   Bei HTTP 502 kann sich der lokale Port geändert haben. In PowerShell aktualisierst du die bestehende Weiterleitung mit `tailscale serve --bg (opencode service status)` und erzeugst anschließend einen neuen Code.
 
 Für spätere Verbindungen reicht das gespeicherte Profil. Serve läuft im Hintergrund. Der Dienst bleibt an Loopback gebunden. Du brauchst weder eine Router-Freigabe noch Tailscale Funnel. Um die Freigabe auf dem Standard-HTTPS-Port wieder zu entfernen:
 
