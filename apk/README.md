@@ -2,6 +2,8 @@
 
 [Android-APK herunterladen](dist/OpenFold-0.2.3-debug.apk)
 
+**Bei „App nicht installiert“ mit älterem OpenFold:** Die veröffentlichte 0.2.3 hat eine andere Debug-Signatur als 0.2.0–0.2.2. [OpenFold QR separat installieren](dist/OpenFold-QR-0.2.3.apk?raw=true) lässt die alte App samt Daten auf dem Gerät. In OpenFold QR den Server neu koppeln. Build: `./gradlew :app:assembleDebug -PparallelInstall=true`.
+
 Öffne `apk/` als Projekt in Android Studio oder baue es mit **JDK 17** und dem **Android SDK 35**. Der Gradle-Wrapper verwendet Gradle 8.11.1. Die App unterstützt Android 8.0 (API 26) und neuer.
 
 ```sh
