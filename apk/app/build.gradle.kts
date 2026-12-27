@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application") version "8.9.2"
     id("org.jetbrains.kotlin.android") version "2.1.20"
@@ -9,14 +11,22 @@ android {
     namespace = "dev.openfold"
     compileSdk = 35
 
+    val local = Properties()
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
+    if (providers.gradleProperty("parallelInstall").orNull != "true") {
+        local.getProperty("openfold.debugKeystore")?.let { path ->
+            signingConfigs.getByName("debug").storeFile = file(path)
+        }
+    }
+
     defaultConfig {
         val parallelInstall = providers.gradleProperty("parallelInstall").orNull == "true"
         applicationId = if (parallelInstall) "dev.openfold.parallel" else "dev.openfold"
         manifestPlaceholders["appLabel"] = if (parallelInstall) "OpenFold QR" else "@string/app_name"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.2.4"
     }
 
     buildFeatures { compose = true }

@@ -1,8 +1,10 @@
 # OpenFold für Android
 
-[Android-APK herunterladen](dist/OpenFold-0.2.3-debug.apk)
+[Android-APK herunterladen](dist/OpenFold-0.2.4-debug.apk)
 
-**Bei „App nicht installiert“ mit älterem OpenFold:** Die veröffentlichte 0.2.3 hat eine andere Debug-Signatur als 0.2.0–0.2.2. [OpenFold QR separat installieren](dist/OpenFold-QR-0.2.3.apk?raw=true) lässt die alte App samt Daten auf dem Gerät. In OpenFold QR den Server neu koppeln. Build: `./gradlew :app:assembleDebug -PparallelInstall=true`.
+0.2.4 aktualisiert 0.2.0–0.2.2 direkt. Die reguläre 0.2.3 hat eine abweichende Signatur. OpenFold QR ist eine separate App.
+
+Für kompatible Debug-Updates `openfold.debugKeystore` in `apk/local.properties` auf den absoluten Pfad zum ursprünglichen OpenFold.keystore setzen (unter Windows mit `/`). Vor Veröffentlichung den SHA-256-Fingerabdruck mit `apksigner verify --print-certs` prüfen: `38c74342881b4beb7e1dcbde1104d2b63bd158206b3ca87028b9f487ff12eed5`.
 
 Öffne `apk/` als Projekt in Android Studio oder baue es mit **JDK 17** und dem **Android SDK 35**. Der Gradle-Wrapper verwendet Gradle 8.11.1. Die App unterstützt Android 8.0 (API 26) und neuer.
 
@@ -10,7 +12,7 @@
 cd apk
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 mkdir -p dist
-cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.3-debug.apk
+cp app/build/outputs/apk/debug/app-debug.apk dist/OpenFold-0.2.4-debug.apk
 ```
 
 Die APK ist ein mit dem Android-Debugschlüssel signierter Build. Die aktuelle APK liegt unter `dist/`.
