@@ -117,14 +117,29 @@ internal fun address(raw: String): HttpUrl {
     return result.newBuilder().encodedPath(result.encodedPath.trimEnd('/') + "/").build()
 }
 
-internal fun scannedPairing(text: String): HttpUrl? =
-    runCatching { address(text).takeIf { it.isHttps && pairingBase(it) != null } }.getOrNull()
+@Serializable private data class PairingQr(val code: String, val urls: List<String>)
+private val pairingCode = Regex("[A-Za-z0-9_-]+")
+
+internal fun scannedPairing(text: String): HttpUrl? = runCatching {
+    val input = text.trim()
+    if (!input.startsWith("{")) {
+        return@runCatching address(input).takeIf { it.isHttps && pairingBase(it) != null }
+    }
+    // The CLI prints a link, but encodes the code and candidate servers separately.
+    val qr = json.decodeFromString<PairingQr>(input)
+    if (!pairingCode.matches(qr.code)) return null
+    val base = qr.urls.firstNotNullOfOrNull { url ->
+        if (!url.startsWith("https://", ignoreCase = true)) null
+        else runCatching { address(url).takeIf { pairingBase(it) == null } }.getOrNull()
+    } ?: return null
+    base.newBuilder().addPathSegments("auth/connect").addPathSegment(qr.code).addPathSegment("").build()
+}.getOrNull()
 
 internal fun pairingBase(link: HttpUrl): HttpUrl? {
     val parts = link.pathSegments.dropLastWhile(String::isEmpty)
     if ("/auth/connect/" !in link.encodedPath) return null
     if (parts.size < 3 || parts.takeLast(3).take(2) != listOf("auth", "connect") ||
-        !parts.last().matches(Regex("[A-Za-z0-9_-]+"))) throw ApiFailure(Failure.Address)
+        !parts.last().matches(pairingCode)) throw ApiFailure(Failure.Address)
     return link.newBuilder().encodedPath(link.encodedPath.substringBeforeLast("/auth/connect/") + "/").build()
 }
 

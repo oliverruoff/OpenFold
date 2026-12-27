@@ -12,6 +12,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OpenCodeTest {
+    @Test fun cliQrBuildsTheSameLinkAsManualEntry() {
+        val host = "https://desktop.example.ts.net"
+        val qr = """{"code":"abc_123-xyz","urls":["$host"]}"""
+        assertEquals(address("$host/auth/connect/abc_123-xyz"), scannedPairing(qr))
+        val multiple = """{"code":"abc","urls":["http://localhost:1234","$host/team/"]}"""
+        assertEquals(address("$host/team/auth/connect/abc"), scannedPairing(multiple))
+        assertNull(scannedPairing(qr.replace("abc_123-xyz", "../other")))
+        assertNull(scannedPairing(qr.replace("https:", "http:")))
+        assertNull(scannedPairing("""{"code":"abc","urls":[]}"""))
+        assertNull(scannedPairing("{"))
+    }
+
     @Test fun scanRequiresHttpsPairingLink() {
         val host = "https://desktop.example.ts.net"
         val path = "/auth/connect/sample_code-123"
